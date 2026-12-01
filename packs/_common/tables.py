@@ -167,3 +167,29 @@ def shown_path(target: Path) -> str:
         return workspace.relative(target)
     except Exception:
         return str(target)
+
+
+def read_roster(file_path: str) -> "set[str]":
+    """Names from a roster file (participants, interviewers): one per line in a .txt, or a
+    table's `name` / `full_name` column (else its first column). The names are used to find,
+    never returned."""
+    if not str(file_path or "").strip():
+        return set()
+    path = resolve_input(file_path)
+    if path.suffix.lower() in (".txt", ".md", ""):
+        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+        return {" ".join(x.split()) for x in lines if x.strip()}
+    df, _ = read_table(file_path)
+    cols = {c.lower().strip(): c for c in df.columns}
+    col = cols.get("name") or cols.get("full_name") or cols.get("full name") or df.columns[0]
+    if "first_name" in cols and "last_name" in cols:
+        names = df[cols["first_name"]].str.strip() + " " + df[cols["last_name"]].str.strip()
+    else:
+        names = df[col]
+    return {" ".join(str(x).split()) for x in names if str(x).strip()}
+
+
+def pick_columns(df: pd.DataFrame, columns: str) -> "list[str]":
+    """The columns a comma-separated `columns` names (each checked), or every column."""
+    names = [c.strip() for c in str(columns or "").split(",") if c.strip()]
+    return [column(df, n) for n in names] if names else list(df.columns)

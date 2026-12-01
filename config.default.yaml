@@ -218,6 +218,9 @@ toolkits:
   consultprep: false    # stats pack · write a one-page brief for a statistical consultant
   slurm: false          # hpc pack · write job scripts for U-M clusters, explain job failures
   modelfit: false       # hpc pack · will a model fit on a GPU
+  extract: false        # clinical pack · profile an extract, write its data dictionary
+  phiscan: false        # clinical pack · find Safe Harbor identifiers in a file
+  dataguard: false      # clinical pack · check a folder is approved for a data class
 
 # --- scheduled notifications (notify/, the schedule_notification tool, /notify) -----------
 notify:

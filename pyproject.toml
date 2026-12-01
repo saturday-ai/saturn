@@ -68,8 +68,9 @@ biochem = ["pint>=0.24", "molmass>=2024.10"]
 stats = ["pandas>=2.1", "scipy>=1.11", "statsmodels>=0.14.1", "patsy>=0.5.4", "openpyxl>=3.1"]
 # hpc: the tools need nothing beyond base Saturn; gguf reads a model file's header (gguf_info)
 hpc = ["gguf>=0.10"]
+clinical = ["pandas>=2.1", "openpyxl>=3.1"]
 # Dev-only: the unit test suite (tests/) — every pack too, so CI tests them.
-dev = ["pytest>=8.0", "saturn-agent[biochem,stats,hpc]"]
+dev = ["pytest>=8.0", "saturn-agent[biochem,stats,hpc,clinical]"]
 
 [project.urls]
 Homepage = "https://github.com/logansundaram/saturn"
