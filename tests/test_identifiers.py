@@ -95,11 +95,12 @@ def test_masking_never_returns_the_full_value(value, category):
 
 def test_flag_columns_by_header():
     cols = ["First Name", "LastName", "E-mail", "Phone Number", "DOB", "zip_code", "MRN",
-            "Street Address", "SSN", "lab_name", "test_name", "cell_type", "income", "visit_date"]
+            "Street Address", "SSN", "Interviewer", "lab_name", "test_name", "cell_type",
+            "income", "visit_date"]
     got = ids.flag_columns(cols, [])
     assert got == {"First Name": "name", "LastName": "name", "E-mail": "email",
                    "Phone Number": "phone", "DOB": "date", "zip_code": "zip", "MRN": "mrn",
-                   "Street Address": "address", "SSN": "ssn"}
+                   "Street Address": "address", "SSN": "ssn", "Interviewer": "name"}
 
 
 def test_flag_columns_by_values_needs_half_the_cells():

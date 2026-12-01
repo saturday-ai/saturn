@@ -162,7 +162,10 @@ _HEADERS = [
     ("name", r"^(?:(?:full|first|last|given|family|middle|sur|f|l|patient|participant|"
              r"respondent|person|interviewer|subject|contact|parent|guardian|student|"
              r"maiden|preferred)_?)?name$|^(?:first|last|surname|forename|given_name)$|"
-             r"^name_(?:first|last|full)$"),
+             r"^name_(?:first|last|full)$|"
+             # a role that is a person: usually their name (over-flagging is the safe side)
+             r"^(?:interviewer|clinician|physician|attending|caregiver|guardian|spouse|"
+             r"next_of_kin|emergency_contact|referring_provider|pcp)$"),
 ]
 
 # A column is flagged by its values only for categories whose shape is unambiguous. A column
