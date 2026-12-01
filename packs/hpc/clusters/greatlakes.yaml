@@ -1,0 +1,59 @@
+# Great Lakes — U-M's general (non-sensitive) HPC cluster (ARC). Same format as armis2.yaml:
+# every value {value, source}; only what the pages state; unconfirmed facts stay out.
+name: greatlakes
+checked: 2026-12-01
+sources:
+  configuration: https://documentation.its.umich.edu/node/4976
+  policies: https://documentation.its.umich.edu/node/5008
+  defaults: https://documentation.its.umich.edu/arc-hpc/greatlakes/user-guide/defaults-limits
+  batch: https://documentation.its.umich.edu/node/5078
+  armis2_features: https://www.its.umich.edu/advanced-research-computing/high-performance-computing/armis2/features-benefits
+requires_account: {value: true, source: batch}
+gpu_request: {value: "--gres=gpu:{n}", source: batch}
+default_walltime: {value: "01:00:00", source: defaults}
+default_mem_per_cpu: {value: "768M", source: defaults}
+partitions:
+  standard:
+    max_walltime: {value: "14-00:00:00", source: policies}
+    cpus_per_node: {value: 36, source: configuration}
+    mem_per_node: {value: "180G", source: configuration}    # requestable, of 187 GB
+  largemem:
+    max_walltime: {value: "14-00:00:00", source: policies}
+    cpus_per_node: {value: 36, source: configuration}
+    mem_per_node: {value: "1503G", source: configuration}
+  gpu:
+    max_walltime: {value: "14-00:00:00", source: policies}
+    gpu_type: {value: v100, source: configuration}          # "2x NVIDIA Tesla V100 16GB" (20 nodes), "3x" (4 nodes)
+    gpus_per_node: {value: 3, source: configuration}        # 2 on most nodes: 3 GPUs fits only 4 nodes
+    cpus_per_node: {value: 40, source: configuration}
+    mem_per_node: {value: "180G", source: configuration}
+    gpu_jobs_only: {value: true, source: batch}
+  spgpu:
+    max_walltime: {value: "14-00:00:00", source: policies}
+    gpu_type: {value: a40, source: configuration}           # "8x NVIDIA A40 48GB"
+    gpus_per_node: {value: 8, source: configuration}
+    cpus_per_node: {value: 32, source: configuration}
+    mem_per_node: {value: "372G", source: configuration}
+    gpu_jobs_only: {value: true, source: batch}
+  gpu_mig40:
+    gpu_type: {value: a100_mig40, source: configuration}    # "4x NVIDIA A100 80GB, divided into 2 40GB MIG instances"
+    gpus_per_node: {value: 8, source: configuration}
+    cpus_per_node: {value: 64, source: configuration}
+    mem_per_node: {value: "1000G", source: configuration}
+    gpu_jobs_only: {value: true, source: batch}
+  debug:
+    max_walltime: {value: "04:00:00", source: policies}
+    max_jobs_per_user: {value: 1, source: policies}
+    max_cpus_per_job: {value: 8, source: policies}
+    max_mem_per_job: {value: "40G", source: policies}
+  standard-oc:
+    max_walltime: {value: "14-00:00:00", source: policies}
+gpu_memory_gb:
+  v100: {value: 16, source: configuration}
+  a40: {value: 48, source: configuration}
+  a100_mig40: {value: 40, source: configuration}
+notes:
+  - {value: "Armis2, not Great Lakes, is the U-M cluster that aligns with HIPAA privacy standards: PHI belongs there.", source: armis2_features}
+unconfirmed:
+  - "Max walltime of gpu_mig40, viz / viz-long and gpu-rtx6000 (the defaults page's walltime row does not line up with its columns)."
+  - "GPUs per node on gpu-rtx6000; the viz partition (1x P40 24GB per node) is left out until its limits are confirmed."

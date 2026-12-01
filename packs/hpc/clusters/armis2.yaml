@@ -1,0 +1,43 @@
+# Armis2 — U-M's HIPAA-aligned HPC cluster (ARC). The facts packs/hpc checks a job script
+# against. Every value is {value, source}: `source` names a key of `sources`, each read on the
+# `checked` date. Only what those pages state is here — anything unconfirmed stays out
+# (see `unconfirmed`). Update from ARC's reply and cite it as a source.
+name: armis2
+checked: 2026-12-01
+sources:
+  configuration: https://documentation.its.umich.edu/arc-hpc/armis2/configuration
+  policies: https://documentation.its.umich.edu/arc-hpc/armis2/policies
+  defaults: https://documentation.its.umich.edu/arc-hpc/armis2/cluster-defaults-partition-limits-storage
+  batch: https://documentation.its.umich.edu/node/5078
+  user_guide: https://documentation.its.umich.edu/arc-hpc/armis2
+requires_account: {value: true, source: batch}          # "set to the account that will pay for the work"
+gpu_request: {value: "--gres=gpu:{n}", source: batch}    # the batch page lists --gres=gpu:<count> (and --gpus=<n>)
+default_walltime: {value: "01:00:00", source: defaults}  # "Default Walltime: 60 minutes"
+default_mem_per_cpu: {value: "768M", source: defaults}
+partitions:
+  standard:
+    max_walltime: {value: "14-00:00:00", source: policies}
+    cpus_per_node: {value: 24, source: configuration}
+    mem_per_node: {value: "122.8G", source: configuration}   # requestable, of 128 GB
+  gpu:
+    max_walltime: {value: "14-00:00:00", source: policies}
+    gpu_type: {value: v100, source: policies}               # "Allows use of NVIDIA Tesla V100 GPUs."
+    gpus_per_node: {value: 3, source: configuration}        # "3x Nvidia Tesla V100"
+    cpus_per_node: {value: 40, source: configuration}
+    mem_per_node: {value: "184.3G", source: configuration}  # requestable, of 191 GB
+    gpu_jobs_only: {value: true, source: batch}             # "gpu (GPU jobs only)"
+  largemem:
+    max_walltime: {value: "14-00:00:00", source: policies}
+    cpus_per_node: {value: 56, source: configuration}
+    mem_per_node: {value: "1542G", source: configuration}   # requestable, of 1.5 TB
+  debug:
+    max_walltime: {value: "04:00:00", source: policies}
+    max_jobs_per_user: {value: 1, source: policies}
+gpu_memory_gb:
+  v100: {value: 16, source: configuration}                  # "16 GB HBM2"
+notes:
+  - {value: "Armis2 is for sensitive data (HIPAA, export controlled); users are responsible for the security and compliance of their code and data, and should not move sensitive data off the system.", source: policies}
+unconfirmed:
+  - "Titan V (4 per node, 3 nodes) and RTX6000 Pro Blackwell (8 per node) nodes are in the configuration table, but no page says which partition holds them; the policies page names only V100 for the gpu partition. The configuration page also gives the Titan V as both 12 GB and 80 GB."
+  - "Per-node CPU and memory for the debug partition."
+  - "Per-job CPU / GPU / memory limits (only per-root-account running limits are listed, in a misaligned table)."

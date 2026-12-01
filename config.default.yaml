@@ -216,6 +216,8 @@ toolkits:
   stats: false          # stats pack · group comparisons, correlation, regression, weighted estimates
   power: false          # stats pack · sample size and power
   consultprep: false    # stats pack · write a one-page brief for a statistical consultant
+  slurm: false          # hpc pack · write job scripts for U-M clusters, explain job failures
+  modelfit: false       # hpc pack · will a model fit on a GPU
 
 # --- scheduled notifications (notify/, the schedule_notification tool, /notify) -----------
 notify:
