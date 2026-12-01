@@ -710,7 +710,10 @@ def _acts_on_the_users_world(name: str) -> bool:
         return True
     if risk_of(name) == "read_only":  # at the gate on a hold (url_hold), not a tier: nothing changes
         return False
-    return kit not in _WORKSPACE_TOOLKITS
+    import packs
+
+    # a pack names its own toolkits whose writers only write workspace files (packs/<name>/bench.py)
+    return kit not in _WORKSPACE_TOOLKITS | packs.bench_workspace_toolkits()
 
 
 def bench_approver(value, prompted: list, calls: "list | None" = None, decline=frozenset()):

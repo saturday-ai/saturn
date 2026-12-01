@@ -10,7 +10,10 @@ user — a bio or chem lab, say — without touching the engine. Its `__init__.p
 
 and optionally a `bench` module with `tasks()`: the pack's loop-benchmark tasks
 (bench/tasks.py appends them), and `FIXTURES` ({file name: text or bytes}): the files those
-tasks read, planted in the benchmark's workspace beside the base suite's (bench_fixtures). Its third-party dependencies are the pack's extra in
+tasks read, planted in the benchmark's workspace beside the base suite's (bench_fixtures), and
+`WORKSPACE_TOOLKITS`: the pack's own toolkits whose gated tools only write files in the
+workspace, through packs/_common/tables.prepare_write — the benchmark approves those like
+`files` (bench_workspace_toolkits). Its third-party dependencies are the pack's extra in
 pyproject.toml (`pip install 'saturn-agent[<name>]'`).
 
 What a pack gets from base Saturn, unchanged: the gate (its tools declare a risk tier like any
@@ -97,3 +100,23 @@ def bench_fixtures() -> "dict[str, str | bytes]":
                 raise ValueError(f"packs {owner[file]} and {name} both plant {file!r}")
             out[file], owner[file] = body, name
     return out
+
+
+def bench_workspace_toolkits() -> frozenset:
+    """The pack toolkits the benchmark's approver may say yes to (benchmark.bench_approver):
+    each loaded pack's `bench.WORKSPACE_TOOLKITS` — tools that write only workspace files, as
+    `files` does. A pack may name only its own toolkits; naming another raises."""
+    out: set = set()
+    for name in _loaded:
+        try:
+            bench = importlib.import_module(f"{__name__}.{name}.bench")
+        except ModuleNotFoundError:
+            continue
+        kits = set(getattr(bench, "WORKSPACE_TOOLKITS", ()))
+        pack = importlib.import_module(f"{__name__}.{name}")
+        foreign = kits - set(pack.TOOLKITS)
+        if foreign:
+            raise ValueError(f"pack {name}: WORKSPACE_TOOLKITS names toolkits it does not own: "
+                             f"{', '.join(sorted(foreign))}")
+        out |= kits
+    return frozenset(out)

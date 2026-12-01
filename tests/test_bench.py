@@ -637,6 +637,26 @@ def test_the_approver_declines_a_gated_tool_from_a_toolkit_nobody_listed(monkeyp
     assert not benchmark._acts_on_the_users_world("web_extract")     # a read held, not gated
 
 
+def test_the_approver_says_yes_to_a_packs_workspace_writer_only_when_the_pack_names_it(
+        monkeypatch):
+    """A pack writer that only writes workspace files is approved like write_file — once its
+    pack names its toolkit in bench.WORKSPACE_TOOLKITS; a pack naming another's toolkit raises."""
+    import sys
+    import types
+
+    import benchmark
+    import packs
+
+    assert not benchmark._acts_on_the_users_world("consult_prep")
+    bench = types.ModuleType("packs.stats.bench")
+    monkeypatch.setitem(sys.modules, "packs.stats.bench", bench)
+    bench.WORKSPACE_TOOLKITS = ()
+    assert benchmark._acts_on_the_users_world("consult_prep")
+    bench.WORKSPACE_TOOLKITS = ("files",)
+    with pytest.raises(ValueError, match="does not own: files"):
+        packs.bench_workspace_toolkits()
+
+
 @pytest.fixture
 def planted_files(isolated_paths):
     from bench import worlds as w
