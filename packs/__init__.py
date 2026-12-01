@@ -9,7 +9,8 @@ user — a bio or chem lab, say — without touching the engine. Its `__init__.p
             toolkit of its own name (packs/biochem/labmath.py -> "labmath"), as in tools/
 
 and optionally a `bench` module with `tasks()`: the pack's loop-benchmark tasks
-(bench/tasks.py appends them). Its third-party dependencies are the pack's extra in
+(bench/tasks.py appends them), and `FIXTURES` ({file name: text or bytes}): the files those
+tasks read, planted in the benchmark's workspace beside the base suite's (bench_fixtures). Its third-party dependencies are the pack's extra in
 pyproject.toml (`pip install 'saturn-agent[<name>]'`).
 
 What a pack gets from base Saturn, unchanged: the gate (its tools declare a risk tier like any
@@ -74,3 +75,25 @@ def bench_tasks() -> list:
             continue
         tasks += bench.tasks()
     return tasks
+
+
+def bench_fixtures() -> "dict[str, str | bytes]":
+    """Every loaded pack's benchmark files (its `bench.FIXTURES`), merged — bench/worlds
+    plants them beside the base suite's. Two packs planting the same name is a mistake in one
+    of them: it raises rather than let one file silently replace the other — and so does a
+    name that is not `bench_*`, which the world would never take away."""
+    out: "dict[str, str | bytes]" = {}
+    owner: "dict[str, str]" = {}
+    for name in _loaded:
+        try:
+            bench = importlib.import_module(f"{__name__}.{name}.bench")
+        except ModuleNotFoundError:
+            continue
+        for file, body in getattr(bench, "FIXTURES", {}).items():
+            if not file.startswith("bench_") or "/" in file:
+                raise ValueError(f"pack {name}: fixture {file!r} must be a bench_* file name "
+                                 "(the benchmark removes only those)")
+            if file in out:
+                raise ValueError(f"packs {owner[file]} and {name} both plant {file!r}")
+            out[file], owner[file] = body, name
+    return out

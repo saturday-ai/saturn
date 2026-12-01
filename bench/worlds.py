@@ -19,8 +19,8 @@ from tools.toolspec import NothingFound, ToolError
 
 
 class fixtures:
-    """Plant FIXTURES in the configured scratch workspace for the suite; remove every bench_*
-    file afterwards. Refuses to run over bench_* files already there — they would be the
+    """Plant FIXTURES — and every loaded pack's (packs.bench_fixtures) — in the configured
+    scratch workspace for the suite; remove every bench_* file afterwards. Refuses to run over bench_* files already there — they would be the
     user's, or a killed run's (move them aside)."""
 
     def __enter__(self):
@@ -41,9 +41,14 @@ class fixtures:
     def reset(self) -> None:
         """Put every planted file back as it was and remove what tasks wrote — between
         tasks, so one task's rename or edit is not the next task's starting point."""
+        import packs
+
         self._clear()
-        for name, body in FIXTURES.items():
-            (self.root / name).write_text(body, encoding="utf-8")
+        for name, body in (FIXTURES | packs.bench_fixtures()).items():
+            if isinstance(body, bytes):
+                (self.root / name).write_bytes(body)
+            else:
+                (self.root / name).write_text(body, encoding="utf-8")
 
     def _clear(self) -> None:
         # Every bench_* entry here was made by this run: __enter__ refused to start over any.

@@ -349,3 +349,57 @@ def test_molecular_weight_reads_hydrates_however_the_dot_is_written(formula, mw)
 
 def test_molecular_weight_refuses_a_non_formula():
     assert "chemical formula" in _refused("molecular_weight", formula="table salt")
+
+
+# ── a pack's benchmark files (packs.bench_fixtures, bench/worlds.fixtures) ───────────────────
+
+
+def _fake_bench(monkeypatch, benches: dict):
+    """Loaded packs whose bench modules plant `benches[name]`."""
+    import importlib
+    import sys
+    import types
+
+    import packs
+
+    for name, fixtures in benches.items():
+        mod = types.ModuleType(f"packs.{name}.bench")
+        mod.FIXTURES = fixtures
+        monkeypatch.setitem(sys.modules, f"packs.{name}.bench", mod)
+    real = importlib.import_module
+    monkeypatch.setattr(packs.importlib, "import_module",
+                        lambda n, *a: sys.modules[n] if n in
+                        {f"packs.{k}.bench" for k in benches} else real(n, *a))
+    monkeypatch.setattr(packs, "_loaded", list(benches))
+
+
+def test_a_pack_fixture_is_planted_and_removed_with_the_others(monkeypatch, isolated_paths):
+    from bench import worlds
+    from bench.planted import FIXTURES
+
+    _fake_bench(monkeypatch, {"pa": {"bench_pa.csv": "x,y\n1,2\n", "bench_pa.bin": b"\x00\x01"}})
+    with worlds.fixtures() as planted:
+        root = planted.root
+        assert (root / "bench_pa.csv").read_text() == "x,y\n1,2\n"
+        assert (root / "bench_pa.bin").read_bytes() == b"\x00\x01"
+        assert all((root / n).is_file() for n in FIXTURES)
+        (root / "bench_pa.csv").write_text("changed")
+        planted.reset()
+        assert (root / "bench_pa.csv").read_text() == "x,y\n1,2\n"
+    assert not list(root.glob("bench_*"))
+
+
+def test_two_packs_planting_one_name_raise(monkeypatch):
+    import packs
+
+    _fake_bench(monkeypatch, {"pa": {"bench_x.csv": "a"}, "pb": {"bench_x.csv": "b"}})
+    with pytest.raises(ValueError, match="packs pa and pb both plant 'bench_x.csv'"):
+        packs.bench_fixtures()
+
+
+def test_a_pack_fixture_must_be_a_bench_file(monkeypatch):
+    import packs
+
+    _fake_bench(monkeypatch, {"pa": {"data.csv": "a"}})
+    with pytest.raises(ValueError, match="must be a bench_"):
+        packs.bench_fixtures()
