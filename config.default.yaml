@@ -221,6 +221,8 @@ toolkits:
   extract: false        # clinical pack · profile an extract, write its data dictionary
   phiscan: false        # clinical pack · find Safe Harbor identifiers in a file
   dataguard: false      # clinical pack · check a folder is approved for a data class
+  codebook: false       # survey pack · apply a codebook to open-ended responses, check agreement
+  redact: false         # survey pack · find and tag identifiers in survey text
 
 # --- scheduled notifications (notify/, the schedule_notification tool, /notify) -----------
 notify:

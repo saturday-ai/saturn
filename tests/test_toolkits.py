@@ -9,7 +9,8 @@ CORE = {"plan", "ask_user", "remember", "recall", "calculate", "current_time"}
 SWITCHABLE = ["files", "web", "shell", "knowledge", "notes", "calendar", "mail", "contacts",
               "reminders", "messages", "shortcuts", "desktop", "notifications", "skills"]
 # the packs' toolkits (packs/), off by default — tests/test_packs.py, tests/test_pack_*.py
-PACKS = ["labmath", "datasets", "stats", "power", "consultprep", "slurm", "modelfit", "extract", "phiscan", "dataguard"]
+PACKS = ["labmath", "datasets", "stats", "power", "consultprep", "slurm", "modelfit", "extract", "phiscan", "dataguard",
+         "codebook", "redact"]
 
 
 def _total() -> int:
