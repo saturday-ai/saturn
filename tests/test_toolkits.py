@@ -8,7 +8,15 @@ import pytest
 CORE = {"plan", "ask_user", "remember", "recall", "calculate", "current_time"}
 SWITCHABLE = ["files", "web", "shell", "knowledge", "notes", "calendar", "mail", "contacts",
               "reminders", "messages", "shortcuts", "desktop", "notifications", "skills"]
-PACKS = ["labmath"]  # the packs' toolkits (packs/), off by default — tests/test_packs.py
+# the packs' toolkits (packs/), off by default — tests/test_packs.py, tests/test_pack_*.py
+PACKS = ["labmath", "datasets", "stats", "power", "consultprep"]
+
+
+def _total() -> int:
+    """Every registered tool, the packs' included (they register whether on or off)."""
+    from tools import registry
+
+    return len(registry.all_tools)
 
 
 # ── the table and the tagging (tools/toolspec.py) ────────────────────────────────────────────
@@ -566,7 +574,7 @@ def test_bare_tools_is_the_toolkit_readout_and_never_a_flip(tools_cmd, config_fi
     assert _row(out, "core")[1:4] == ["6", "always", "on"]
     assert _row(out, "mail")[1:3] == ["6", "on"]
     assert _row(out, "messages")[1:3] == ["3", "off"]
-    assert "52 tools" in out and "44 bound" in out and "1 toolkit off" in out
+    assert f"{_total()} tools" in out and "44 bound" in out and "1 toolkit off" in out
     assert _row(out, "labmath")[1:3] == ["5", "off"]
     assert registry.off_toolkits() == ["messages"] and tools_cmd.primes == []
     assert config_file.read_text("utf-8") == OLD_CONFIG
@@ -591,7 +599,7 @@ def test_off_unbinds_saves_and_primes(tools_cmd, config_file):
     assert saved == {**{k: k not in ("mail", "messages") for k in SWITCHABLE},
                      **{k: False for k in PACKS}}
     assert config_file.read_text("utf-8").startswith(OLD_CONFIG)
-    assert "messages off" in out and "mail off" in out and "38 of 52" in out
+    assert "messages off" in out and "mail off" in out and f"38 of {_total()}" in out
     assert "next request" in out
     assert tools_cmd.primes == [1]
 
@@ -604,7 +612,7 @@ def test_on_binds_again_and_saves(tools_cmd, config_file):
 
     assert registry.off_toolkits() == []
     assert yaml.safe_load(config_file.read_text("utf-8"))["toolkits"]["messages"] is True
-    assert "messages on" in out and "47 of 52" in out
+    assert "messages on" in out and f"47 of {_total()}" in out
 
 
 def test_session_only_leaves_the_file_alone(tools_cmd, config_file):

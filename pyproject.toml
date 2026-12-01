@@ -65,8 +65,9 @@ dependencies = [
 # Packs (packs/): one extra per pack, its tool modules' imports. A pack whose extra is not
 # installed does not load and says so at startup; base Saturn needs none of them.
 biochem = ["pint>=0.24", "molmass>=2024.10"]
+stats = ["pandas>=2.1", "scipy>=1.11", "statsmodels>=0.14.1", "patsy>=0.5.4", "openpyxl>=3.1"]
 # Dev-only: the unit test suite (tests/) — every pack too, so CI tests them.
-dev = ["pytest>=8.0", "saturn-agent[biochem]"]
+dev = ["pytest>=8.0", "saturn-agent[biochem,stats]"]
 
 [project.urls]
 Homepage = "https://github.com/logansundaram/saturn"

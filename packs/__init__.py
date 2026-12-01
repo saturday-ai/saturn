@@ -28,7 +28,7 @@ from __future__ import annotations
 import importlib
 
 # The packs this build ships, in the order /tools lists their toolkits.
-PACKS = ("biochem",)
+PACKS = ("biochem", "stats")
 
 _loaded: list[str] = []
 _problems: list[str] = []

@@ -38,7 +38,7 @@ def test_the_biochem_pack_loads_its_toolkit_and_tools():
     import packs
     from tools import registry, toolspec
 
-    assert packs.loaded() == ["biochem"] and packs.problems() == []
+    assert packs.loaded()[0] == "biochem" and packs.problems() == []
     assert toolspec.TOOLKITS["labmath"].pack == "biochem"
     assert [t.name for t in registry.toolkit_tools("labmath")] == LABMATH
     assert all(registry.DECLARED_RISK[n] == "read_only" for n in LABMATH)

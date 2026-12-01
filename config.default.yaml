@@ -212,6 +212,10 @@ toolkits:
   skills: true          # save a procedure as a skill
   # Packs (packs/): domain toolkits on top of base Saturn, off until `true`.
   labmath: false        # biochem pack · dilutions, molar solutions, serial dilutions, buffers, molecular weight
+  datasets: false       # stats pack · profile a CSV/Excel file: types, missingness, problems
+  stats: false          # stats pack · group comparisons, correlation, regression, weighted estimates
+  power: false          # stats pack · sample size and power
+  consultprep: false    # stats pack · write a one-page brief for a statistical consultant
 
 # --- scheduled notifications (notify/, the schedule_notification tool, /notify) -----------
 notify:
