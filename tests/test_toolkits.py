@@ -10,7 +10,7 @@ SWITCHABLE = ["files", "web", "shell", "knowledge", "notes", "calendar", "mail",
               "reminders", "messages", "shortcuts", "desktop", "notifications", "skills"]
 # the packs' toolkits (packs/), off by default — tests/test_packs.py, tests/test_pack_*.py
 PACKS = ["labmath", "datasets", "stats", "power", "consultprep", "slurm", "modelfit", "extract", "phiscan", "dataguard",
-         "codebook", "redact"]
+         "codebook", "redact", "flysleep", "tracking"]
 
 
 def _total() -> int:

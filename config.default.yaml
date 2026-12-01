@@ -223,6 +223,8 @@ toolkits:
   dataguard: false      # clinical pack · check a folder is approved for a data class
   codebook: false       # survey pack · apply a codebook to open-ended responses, check agreement
   redact: false         # survey pack · find and tag identifiers in survey text
+  flysleep: false       # neuro pack · DAM activity files: sleep, bouts, rhythms
+  tracking: false       # neuro pack · DeepLabCut output: distance, speed, time in a region
 
 # --- scheduled notifications (notify/, the schedule_notification tool, /notify) -----------
 notify:

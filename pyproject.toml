@@ -70,8 +70,9 @@ stats = ["pandas>=2.1", "scipy>=1.11", "statsmodels>=0.14.1", "patsy>=0.5.4", "o
 hpc = ["gguf>=0.10"]
 clinical = ["pandas>=2.1", "openpyxl>=3.1"]
 survey = ["pandas>=2.1", "openpyxl>=3.1"]
+neuro = ["pandas>=2.1", "scipy>=1.11"]
 # Dev-only: the unit test suite (tests/) — every pack too, so CI tests them.
-dev = ["pytest>=8.0", "saturn-agent[biochem,stats,hpc,clinical,survey]"]
+dev = ["pytest>=8.0", "saturn-agent[biochem,stats,hpc,clinical,survey,neuro]"]
 
 [project.urls]
 Homepage = "https://github.com/logansundaram/saturn"
