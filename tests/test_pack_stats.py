@@ -355,3 +355,15 @@ def test_consult_prep_refuses_to_overwrite_the_data_file(ws):
     assert "never overwrites" in _refused("consult_prep", out_file="data.csv", question="q",
                                           data_file="data.csv")
     assert (ws / "data.csv").read_text().startswith("y\n")
+
+
+def test_profile_never_lists_a_name_hidden_in_a_level_or_free_text(ws):
+    """No pattern finds a name in free text: a level shown is masked where it reads like one,
+    and a column of sentences lists no levels at all."""
+    df = pd.DataFrame({"clinician": ["Robert Smith", "Mary Ann Lee", "Robert Smith", "none"],
+                       "notes": ["Robert Smith asked about results today"] * 2 + ["fine"] * 2})
+    out = _call("profile_dataset", file_path=_write(ws, "n.csv", df))
+    text = repr(out)
+    assert "Robert" not in text and "Smith" not in text and "Mary" not in text
+    notes = next(c for c in out["columns"] if c["name"] == "notes")
+    assert notes["type"] == "text" and "levels" not in notes

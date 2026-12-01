@@ -39,14 +39,26 @@ def id_header(name: str) -> bool:
     return bool(_ID_HEADER.search(_norm_header(name)))
 
 
+# Two to four capitalised words in a row ("Robert Smith", "Mary Ann Lee") may be a name, which
+# no pattern can tell: shown text masks them. "New York" is masked too — the safe direction.
+_CAPITALISED = re.compile(r"\b[A-Z][a-z'’-]+(?:\s+[A-Z]\.?)?(?:\s+[A-Z][a-z'’-]+){1,3}\b")
+
+
 def safe(text) -> str:
-    """`text` with every identifier a pattern finds in it masked."""
+    """`text` with every identifier a pattern finds in it masked, and every run of two to four
+    capitalised words (a possible name) masked as one."""
     text = str(text)
     out, at = [], 0
     for h in identifiers.scan_text(text):
         out += [text[at:h.start], h.masked]
         at = h.end
-    return "".join(out + [text[at:]])
+    text = "".join(out + [text[at:]])
+    return _CAPITALISED.sub(lambda m: identifiers.mask(m.group(0), "name"), text)
+
+
+def _free_text(levels) -> bool:
+    """Levels that read like sentences (long, or many words) are notes, not categories."""
+    return any(len(str(v)) > 40 or len(str(v).split()) > 4 for v in levels)
 
 
 def num(x, digits: int = 4):
@@ -174,7 +186,10 @@ def profile_frame(df: pd.DataFrame, *, extra_flags: "dict[str, str] | None" = No
         if kind in ("categorical",) or (kind == "integer" and entry["unique"] <= MAX_LEVELS
                                         and entry["unique"] <= 10):
             counts = present.astype(str).str.strip().value_counts()
-            if len(counts) <= MAX_LEVELS:
+            if len(counts) <= MAX_LEVELS and _free_text(counts.index):
+                entry["type"] = "text"
+                entry["summary"] = "free text: levels not listed"
+            elif len(counts) <= MAX_LEVELS:
                 entry["levels"] = {safe(k): int(v) for k, v in counts.items()}
         if kind == "id-like":
             dup = int(present.duplicated().sum())
