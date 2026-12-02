@@ -226,6 +226,20 @@ toolkits:
   flysleep: false       # neuro pack · DAM activity files: sleep, bouts, rhythms
   tracking: false       # neuro pack · DeepLabCut output: distance, speed, time in a region
 
+# --- packs: settings for the packs' tools (packs/; their toolkits are turned on above) ----
+# Uncomment what you need. Nothing here turns a pack on.
+# packs:
+#   max_file_mb: 200            # the largest data file a pack tool reads
+#   clinical:
+#     approved_dirs:            # folders your Data Office approves, per data class;
+#       phi: []                 #   nothing listed approves nothing (check_location,
+#       limited: []             #   packs/clinical/guard_hook.py)
+#       deidentified: []
+#     mrn_pattern: ""           # a regex for this site's MRNs, e.g. '\bMRN\d{8}\b'
+#     account_pattern: ""
+#   survey:
+#     require_redacted: true    # record_codes refuses text that still holds identifiers
+
 # --- scheduled notifications (notify/, the schedule_notification tool, /notify) -----------
 notify:
   # Start the menu bar icon with each interactive launch (macOS). It is a separate small

@@ -392,6 +392,23 @@ baseline, `--on <key>` the pack, `--compare` the gain — so every pack Fact acc
 `molecular_weight` — pint units, molmass masses, all read_only). `tests/test_packs.py`.
 Spec: `docs/superpowers/specs/2026-10-29-packs-design.md`.
 
+Five more packs (2026-12-01, `MDS/` specs; one design doc each,
+`docs/superpowers/specs/2026-12-01-<name>-pack-design.md`): `stats` (`datasets`, `stats`,
+`power`, `consultprep`), `hpc` (`slurm`, `modelfit` — cluster profiles in
+`packs/hpc/clusters/*.yaml`, every value with its ARC source), `clinical` (`extract`,
+`phiscan`, `dataguard` + `guard_hook.py`, a before-write hook CLI), `survey` (`codebook`,
+`redact`) and `neuro` (`flysleep`, `tracking`). Shared code is `packs/_common/` (not a pack):
+`identifiers.py` (stdlib: `scan_text`, `flag_columns`, `mask` — a tool reading research data
+reports identifiers masked, never echoed, since tool output lands in the trace), `tables.py`
+(reading through `files._resolve`; `prepare_write` = resolve, refuse the input file,
+`_check_write_allowed`, `snapshot_file` — every pack writer goes through it) and `profile.py`.
+A pack's `bench.py` may also declare `FIXTURES` (`bench_*` files, `packs.bench_fixtures`) and
+`WORKSPACE_TOOLKITS` (its workspace-only writers the bench approver says yes to,
+`packs.bench_workspace_toolkits`); `Fact(never=…)` fails an answer that repeats a planted
+identifier. Pack config lives under `packs.<name>` in config.yaml (`packs.max_file_mb`,
+`packs.clinical.approved_dirs`, `packs.survey.require_redacted`). `tests/test_pack_<name>.py`,
+`tests/test_identifiers.py`.
+
 ### Slash commands
 
 `commands/_framework.py` provides `@command(name, summary, aliases=, usage=, details=)`; one module owns

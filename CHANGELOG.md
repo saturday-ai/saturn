@@ -18,6 +18,35 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
   computed with its units and shows its work, and an impossible request — a "dilution" that
   would concentrate — is refused, not guessed. `pip install 'saturn-agent[biochem]'`, then
   `/tools on labmath`. With the pack off, Saturn is exactly as before.
+- **Five research packs: statistics, HPC, clinical extracts, survey coding, fly sleep.** Each
+  is off until you turn it on, and with all of them off Saturn is exactly as before. Every
+  number comes from code and shows its work; a tool that reads research data reports
+  identifiers by category and count, masked, never the values.
+  - `stats` (`/tools on datasets|stats|power|consultprep`): profile a CSV or Excel file
+    (types, missing values, numbers stored as text, missing-data codes, identifier columns
+    withheld); compare groups with the test picked by fixed rules (Welch t, paired t, Welch
+    ANOVA, chi-square, Fisher's exact) with effect sizes, assumption checks and the R and
+    Python code that reproduces it; correlation; regression from a checked formula; weighted
+    estimates with Kish's effective n; sample size and power; a one-page brief for a
+    statistics consultant.
+  - `hpc` (`/tools on slurm|modelfit`): Slurm job scripts for Armis2 and Great Lakes checked
+    against each cluster's documented limits (a 20-day job on a 14-day partition is refused,
+    with the source); job failures explained from a fixed table (OUT_OF_MEMORY, exit 137,
+    AssocGrpBillingMinutes, …); whether a model fits on a GPU, with the arithmetic. It never
+    submits a job.
+  - `clinical` (`/tools on extract|phiscan|dataguard`): profile an extract (ICD-10 / LOINC /
+    CPT shapes, labs in more than one unit, rows per patient), write its data dictionary, scan
+    it against the 18 Safe Harbor categories (and say which ones a pattern cannot check), and
+    check a folder is approved for PHI — enforced on every write by an optional hook.
+  - `survey` (`/tools on codebook|redact`): code open-ended responses against a codebook —
+    only codes in it, only quotes copied exactly, unredacted text refused; Cohen's kappa with
+    its arithmetic; code frequencies; find identifiers and write a redacted copy with a report.
+  - `neuro` (`/tools on flysleep|tracking`): TriKinetics DAM files checked, sleep by the
+    standard 5-minute definition per ZT day with dead and empty channels excluded, the
+    free-running period (chi-square or Lomb–Scargle); DeepLabCut distance, speed and time in a
+    region.
+
+  `pip install 'saturn-agent[stats]'` (or `hpc`, `clinical`, `survey`, `neuro`).
 - **Saturn asks who you are.** After the first launch picks your model, Saturn offers three
   quick questions — what to call you, what you do, and anything it should never do. Enter
   starts them, `n` skips, and the offer is made once. Each answer is saved straight to your

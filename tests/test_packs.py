@@ -71,10 +71,24 @@ def test_only_an_explicit_true_turns_a_pack_on(monkeypatch):
 
 
 def test_the_base_prompt_does_not_move_while_the_pack_is_off():
+    """Every pack, every toolkit: with all of them off, the prompt and the bound tools are base
+    Saturn's, byte for byte, and no pack tool is named anywhere in the prompt."""
+    import packs
     from core import messages
+    from tools import registry, toolspec
 
+    assert packs.loaded() == list(packs.PACKS) and packs.problems() == []
     assert messages.agent_sys_msg().content == messages._AGENT_SYS
-    assert "dilution" not in messages._AGENT_SYS
+    pack_kits = [k for k, kit in toolspec.TOOLKITS.items() if kit.pack]
+    assert {toolspec.TOOLKITS[k].pack for k in pack_kits} == set(packs.PACKS)
+    for key in pack_kits:
+        assert not registry.toolkit_on(key)
+        assert toolspec.TOOLKITS[key].prompt not in messages._AGENT_SYS
+        for t in registry.toolkit_tools(key):
+            assert t.name not in messages._AGENT_SYS, t.name
+            assert t.name not in registry.tools_by_name, t.name
+    assert [t.name for t in registry.tool] == [
+        t.name for t in registry.all_tools if not toolspec.TOOLKITS[toolspec.toolkit_of(t.name)].pack]
 
 
 def test_the_pack_line_joins_the_prompt_while_on_and_is_never_called_off(rebinds):
